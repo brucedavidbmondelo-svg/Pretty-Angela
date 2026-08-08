@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSME 2A — Semester Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Caveat:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  :root{
+    --cream: #FBF3EC;
+    --card: #FFFFFF;
+    --blush-soft: #F0C4CC;
+    --rose: #B8496E;
+    --gold: #C9A15A;
+    --gold-text: #A97F3C;
+    --mauve: #5C4550;
+    --mauve-dim: #9C8690;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--cream);
+    background-image: radial-gradient(circle, rgba(92,69,80,0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--mauve);
+    font-family: 'Quicksand', sans-serif;
+    min-height: 100vh;
+  }
+  button{ font-family:inherit; border:none; background:none; padding:0; margin:0; cursor:pointer; appearance:none; -webkit-appearance:none; }
+  button:focus-visible, input:focus-visible, select:focus-visible{ outline: 2px solid var(--rose); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+
+  .wrap{ max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* ---- header ---- */
+  .sheet-header{ background: var(--card); border-radius: 20px; padding: 24px 20px; box-shadow: 0 4px 14px rgba(92,69,80,0.08); text-align:center; }
+  .title-flourish{ font-size: 16px; color: var(--gold); margin-bottom: 6px; letter-spacing: 2px; }
+  .title{ font-family:'Playfair Display', serif; font-style: italic; font-weight: 700; font-size: 27px; color: var(--mauve); margin: 0 0 4px; }
+  .subtitle{ font-family:'Caveat', cursive; font-size: 18px; color: var(--rose); font-weight: 700; }
+  .meta-strip{ display:flex; justify-content:center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .meta-pill{ background: var(--cream); border: 1px solid var(--blush-soft); border-radius: 20px; padding: 6px 14px; font-size: 11px; font-weight: 700; color: var(--mauve-dim); letter-spacing: 0.3px; }
+
+  /* ---- tabs ---- */
+  .tabs{ display:flex; background: rgba(92,69,80,0.06); border-radius: 16px; padding: 4px; margin: 18px 0; gap: 4px; }
+  .tab{ flex:1; text-align:center; padding: 10px 4px; border-radius: 12px; font-family:'Quicksand', sans-serif; font-weight: 700; font-size: 12.5px; color: var(--mauve-dim); transition: background .15s ease, color .15s ease; }
+  .tab.active{ background: var(--rose); color: #fff; box-shadow: 0 2px 6px rgba(184,73,110,0.35); }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  /* ---- gauges ---- */
+  .gauges{ display:flex; gap: 10px; margin-bottom: 18px; }
+  .gauge{ flex:1; text-align:center; background: var(--card); border-radius: 14px; padding: 14px 4px; box-shadow: 0 2px 8px rgba(92,69,80,0.06); }
+  .gauge-num{ font-family:'Playfair Display', serif; font-weight: 700; font-size: 22px; color: var(--rose); }
+  .gauge-lbl{ font-size: 9.5px; letter-spacing: 1px; color: var(--mauve-dim); text-transform: uppercase; margin-top: 4px; font-weight: 700; }
+
+  .section-label{ font-family:'Quicksand', sans-serif; font-size: 11px; letter-spacing: 1.5px; color: var(--mauve-dim); text-transform: uppercase; font-weight: 700; margin: 6px 0 10px; }
+
+  /* ---- subjects ---- */
+  .subject{ display:flex; align-items:center; gap: 10px; background: var(--card); border-radius: 14px; padding: 13px 15px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(92,69,80,0.05); }
+  .subject.heavy{ border-left: 4px solid var(--gold); }
+  .subject-code{ font-size: 10.5px; color: var(--mauve-dim); font-weight: 700; letter-spacing: 0.5px; }
+  .subject-name{ font-size: 14px; color: var(--mauve); margin-top: 2px; font-weight: 600; line-height: 1.3; }
+  .heavy-tag{ font-family:'Caveat', cursive; font-size: 15px; color: var(--gold-text); margin-top: 2px; font-weight: 700; }
+
+  /* ---- fields ---- */
+  .field{ margin-bottom: 12px; }
+  .field label{ display:block; font-family:'Quicksand', sans-serif; font-size: 10.5px; letter-spacing: 1px; color: var(--mauve-dim); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; }
+  input, select{ width:100%; background: var(--card); border: 1.5px solid var(--blush-soft); color: var(--mauve); padding: 11px 12px; border-radius: 12px; font-family: 'Quicksand', sans-serif; font-size: 14px; font-weight: 500; }
+  input::placeholder{ color: var(--mauve-dim); }
+  input:focus, select:focus{ outline:none; border-color: var(--rose); box-shadow: 0 0 0 3px rgba(184,73,110,0.15); }
+
+  .btn{ width:100%; background: var(--rose); color: #fff; padding: 13px; border-radius: 14px; font-family:'Quicksand', sans-serif; font-weight: 700; font-size: 14.5px; box-shadow: 0 3px 10px rgba(184,73,110,0.3); }
+  .btn:active{ transform: translateY(1px); }
+
+  /* ---- tasks ---- */
+  .task{ display:flex; align-items:flex-start; gap: 10px; background: var(--card); border-radius: 14px; padding: 13px 15px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(92,69,80,0.05); }
+  .task.overdue{ border-left: 4px solid var(--rose); }
+  .task input[type=checkbox]{ width:20px; height:20px; margin-top:2px; accent-color: var(--rose); flex-shrink:0; }
+  .task-body{ flex:1; min-width:0; }
+  .task-title{ font-size: 14px; color: var(--mauve); font-weight: 600; }
+  .task-title.done{ color: var(--mauve-dim); text-decoration: line-through; }
+  .task-meta{ font-size: 11px; color: var(--mauve-dim); margin-top: 4px; font-weight: 600; }
+  .task-meta.overdue{ color: var(--rose); font-weight: 700; }
+  .del-btn{ color: var(--mauve-dim); font-size: 20px; padding: 2px 6px; line-height:1; flex-shrink:0; }
+  .del-btn:active{ color: var(--rose); }
+
+  .empty-note{ font-family:'Caveat', cursive; font-size: 17px; color: var(--mauve-dim); text-align:center; padding: 30px 10px; font-weight: 600; }
+
+  /* ---- grades ---- */
+  .grade-card{ background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(92,69,80,0.06); }
+  .grade-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 12px; gap: 10px; }
+  .grade-name{ font-size: 13px; color: var(--mauve); font-weight: 600; margin-top: 2px; line-height: 1.3; }
+  .avg-stamp{ background: var(--gold); color: var(--mauve); font-family:'Playfair Display', serif; font-weight: 700; font-size: 12px; padding: 4px 12px; border-radius: 20px; transform: rotate(-3deg); white-space: nowrap; flex-shrink:0; }
+  .avg-stamp.empty{ background: rgba(92,69,80,0.08); color: var(--mauve-dim); transform:none; }
+  .grade-inputs{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .grade-inputs .field{ margin-bottom:0; }
+  .grade-inputs input{ text-align:center; padding: 9px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="sheet-header">
+    <div class="title-flourish">❀</div>
+    <div class="title">Semester Tracker</div>
+    <div class="subtitle">aiming for #1 ✦</div>
+    <div class="meta-strip">
+      <div class="meta-pill">BSME · 2A</div>
+      <div class="meta-pill">10 subjects</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview" type="button">Overview</button>
+    <button class="tab" data-tab="tasks" type="button">Tasks</button>
+    <button class="tab" data-tab="grades" type="button">Grades</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="panel-overview">
+    <div class="gauges">
+      <div class="gauge"><div class="gauge-num" id="stat-subjects">10</div><div class="gauge-lbl">Subjects</div></div>
+      <div class="gauge"><div class="gauge-num" id="stat-open">0</div><div class="gauge-lbl">Open Tasks</div></div>
+      <div class="gauge"><div class="gauge-num" id="stat-due">0</div><div class="gauge-lbl">Due Soon</div></div>
+    </div>
+    <div id="subject-list"></div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="panel" id="panel-tasks">
+    <div class="field">
+      <label for="task-title">Task</label>
+      <input type="text" id="task-title" placeholder="e.g. Statics Problem Set 1">
+    </div>
+    <div class="field">
+      <label for="task-subject">Subject</label>
+      <select id="task-subject"></select>
+    </div>
+    <div class="field">
+      <label for="task-date">Due date</label>
+      <input type="date" id="task-date">
+    </div>
+    <button class="btn" onclick="addTask()" type="button">Add Task</button>
+
+    <div class="section-label" style="margin-top:22px;">Your List</div>
+    <div id="task-list"></div>
+  </div>
+
+  <!-- GRADES -->
+  <div class="panel" id="panel-grades">
+    <div class="section-label">Tap a field to log a score (0–100)</div>
+    <div id="grade-list"></div>
+  </div>
+
+</div>
+
+<script>
+const SUBJECTS = [
+  {code:"ACME1-C", name:"Basic Electrical Engineering (Lec)", heavy:true},
+  {code:"ACME1L-C", name:"Basic Electrical Engineering (Lab)", heavy:false},
+  {code:"BES5-C", name:"Statics of Rigid Bodies", heavy:true},
+  {code:"FME4-C", name:"Thermodynamics 1", heavy:true},
+  {code:"GEC1-C", name:"Understanding the Self", heavy:false},
+  {code:"GEC2-C", name:"Readings in Philippine History", heavy:false},
+  {code:"GEC3-C", name:"The Contemporary World", heavy:false},
+  {code:"MATHA43-C", name:"Differential Equations", heavy:true},
+  {code:"MATHE13-C", name:"Engineering Data Analysis", heavy:false},
+  {code:"PATHFIT3-C", name:"Physical Activities Toward Health and Fitness 3", heavy:false}
+];
+
+let tasks = [];
+let grades = {};
+
+async function loadData(){
+  try{
+    const t = await window.storage.get('tasks', false);
+    tasks = t ? JSON.parse(t.value) : [];
+  }catch(e){ tasks = []; }
+  try{
+    const g = await window.storage.get('grades', false);
+    grades = g ? JSON.parse(g.value) : {};
+  }catch(e){ grades = {}; }
+}
+async function saveTasks(){
+  try{ await window.storage.set('tasks', JSON.stringify(tasks), false); }
+  catch(e){ console.error('save tasks failed', e); }
+}
+async function saveGrades(){
+  try{ await window.storage.set('grades', JSON.stringify(grades), false); }
+  catch(e){ console.error('save grades failed', e); }
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function renderSubjects(){
+  const el = document.getElementById('subject-list');
+  el.innerHTML = SUBJECTS.map(s => `
+    <div class="subject ${s.heavy ? 'heavy' : ''}">
+      <div>
+        <div class="subject-code">${s.code}</div>
+        <div class="subject-name">${s.name}</div>
+        ${s.heavy ? '<div class="heavy-tag">extra focus ✦</div>' : ''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('stat-subjects').textContent = SUBJECTS.length;
+}
+
+function populateSubjectSelect(){
+  const sel = document.getElementById('task-subject');
+  sel.innerHTML = SUBJECTS.map(s => `<option value="${s.code}">${s.code}</option>`).join('');
+}
+
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const d = new Date(dateStr + 'T00:00:00');
+  return Math.round((d - now) / 86400000);
+}
+
+function renderTasks(){
+  const list = document.getElementById('task-list');
+  if(tasks.length === 0){
+    list.innerHTML = '<div class="empty-note">nothing yet — add your first task above ✦</div>';
+  } else {
+    const sorted = [...tasks].sort((a,b) => {
+      if(a.done !== b.done) return a.done ? 1 : -1;
+      return (a.date||'9999').localeCompare(b.date||'9999');
+    });
+    list.innerHTML = sorted.map(t => {
+      const du = daysUntil(t.date);
+      let metaText = t.subject || '';
+      let overdue = false;
+      if(t.date){
+        if(du < 0 && !t.done){ metaText += ` · overdue`; overdue = true; }
+        else if(du === 0){ metaText += ` · due today`; }
+        else if(du > 0){ metaText += ` · ${du}d left`; }
+        metaText += ` · ${t.date}`;
+      }
+      return `
+        <div class="task ${overdue?'overdue':''}">
+          <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
+          <div class="task-body">
+            <div class="task-title ${t.done?'done':''}">${escapeHtml(t.title)}</div>
+            <div class="task-meta ${overdue?'overdue':''}">${metaText}</div>
+          </div>
+          <button class="del-btn" onclick="deleteTask('${t.id}')" type="button">×</button>
+        </div>
+      `;
+    }).join('');
+  }
+  const open = tasks.filter(t=>!t.done).length;
+  const dueSoon = tasks.filter(t=>!t.done && t.date && daysUntil(t.date) <= 3 && daysUntil(t.date) >= 0).length;
+  document.getElementById('stat-open').textContent = open;
+  document.getElementById('stat-due').textContent = dueSoon;
+}
+
+async function addTask(){
+  const title = document.getElementById('task-title').value.trim();
+  const subject = document.getElementById('task-subject').value;
+  const date = document.getElementById('task-date').value;
+  if(!title) return;
+  tasks.push({id: 'id'+Date.now(), title, subject, date, done:false});
+  document.getElementById('task-title').value = '';
+  document.getElementById('task-date').value = '';
+  await saveTasks();
+  renderTasks();
+}
+async function toggleTask(id){
+  const t = tasks.find(x=>x.id===id);
+  if(t){ t.done = !t.done; await saveTasks(); renderTasks(); }
+}
+async function deleteTask(id){
+  tasks = tasks.filter(x=>x.id!==id);
+  await saveTasks();
+  renderTasks();
+}
+
+function computeAvg(g){
+  if(!g) return null;
+  const vals = [g.p, g.m, g.f].filter(v => v !== undefined && v !== null && v !== '');
+  if(vals.length === 0) return null;
+  const nums = vals.map(Number).filter(n=>!isNaN(n));
+  if(nums.length === 0) return null;
+  return (nums.reduce((a,b)=>a+b,0) / nums.length).toFixed(1);
+}
+
+function renderGrades(){
+  const el = document.getElementById('grade-list');
+  el.innerHTML = SUBJECTS.map(s => {
+    const g = grades[s.code] || {};
+    const avg = computeAvg(g);
+    return `
+      <div class="grade-card">
+        <div class="grade-top">
+          <div>
+            <div class="subject-code">${s.code}</div>
+            <div class="grade-name">${s.name}</div>
+          </div>
+          <div class="avg-stamp ${avg===null?'empty':''}">${avg !== null ? 'AVG ' + avg : '— —'}</div>
+        </div>
+        <div class="grade-inputs">
+          <div class="field"><label>Prelim</label><input type="number" inputmode="numeric" min="0" max="100" value="${g.p ?? ''}" onchange="updateGrade('${s.code}','p',this.value)"></div>
+          <div class="field"><label>Midterm</label><input type="number" inputmode="numeric" min="0" max="100" value="${g.m ?? ''}" onchange="updateGrade('${s.code}','m',this.value)"></div>
+          <div class="field"><label>Final</label><input type="number" inputmode="numeric" min="0" max="100" value="${g.f ?? ''}" onchange="updateGrade('${s.code}','f',this.value)"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+async function updateGrade(code, field, value){
+  if(!grades[code]) grades[code] = {};
+  grades[code][field] = value;
+  await saveGrades();
+  renderGrades();
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+(async function init(){
+  renderSubjects();
+  populateSubjectSelect();
+  await loadData();
+  renderTasks();
+  renderGrades();
+})();
+</script>
+</body>
+</html>
